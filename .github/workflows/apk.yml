@@ -37,7 +37,7 @@ jobs:
 
       - name: Criar pastas das plataformas
         run: |
-          flutter create . --project-name gramatica_facil --org br.edu.ifsuldeminas --platforms android,web 2>&1 | tee logs/1-create.txt
+          flutter create . --project-name gramatica_facil --org br.edu.ifsuldeminas --platforms android,ios,web 2>&1 | tee logs/1-create.txt
 
       - name: Nome do app no Android
         run: |

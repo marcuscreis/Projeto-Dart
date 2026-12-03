@@ -1,0 +1,15 @@
+
+::group::✅ Passing tests
+✅ Validadores nome
+✅ Validadores e-mail opcional
+✅ pontuação do jogo dá bônus por sequência
+✅ Dados toda questão pertence a um conteúdo que existe
+✅ Dados a alternativa correta existe
+✅ Dados simulado respeita assunto e quantidade
+✅ AppController conta respostas e calcula aproveitamento
+✅ AppController marca conteúdo como estudado e desmarca
+✅ AppController recorde só muda quando a pontuação é maior
+✅ AppController perfil salvo é lido de novo
+::endgroup::
+
+🎉 10 tests passed.

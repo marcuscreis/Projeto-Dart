@@ -1,0 +1,46 @@
+name: gramatica_facil
+description: Aplicativo educacional de Gramática em Flutter (versão 2, com interface adaptativa).
+publish_to: "none"
+version: 2.0.0+2
+
+environment:
+  # O device_preview 1.3.x pede Dart 3.8 (Flutter 3.32 ou mais novo).
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:      # textos do Flutter em português ("Colar", "Copiar"...)
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1        # fonte Poppins
+  url_launcher: ^6.3.1        # abrir as videoaulas no YouTube
+  shared_preferences: ^2.3.0  # salvar perfil, progresso e recorde no aparelho
+  device_preview: ^1.3.1      # testar o app em vários aparelhos (só em debug)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4  # gera o ícone do app (dart run flutter_launcher_icons)
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+
+# Personalização do ícone. Depois de mudar a imagem, rode:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#4263EB"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#4263EB"
+    theme_color: "#4263EB"

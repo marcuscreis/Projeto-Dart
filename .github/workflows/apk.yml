@@ -1,0 +1,90 @@
+# Gera o APK do Gramática Fácil a cada push nesta branch.
+# O APK fica na aba "Releases" do repositório.
+name: Gerar APK - Gramatica Facil
+
+on:
+  push:
+    branches: [gramatica-facil-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versão do Flutter
+        run: |
+          mkdir -p logs
+          flutter --version 2>&1 | tee logs/0-versao.txt
+
+      - name: Criar pastas das plataformas
+        run: |
+          flutter create . --project-name gramatica_facil --org br.edu.ifsuldeminas --platforms android,web 2>&1 | tee logs/1-create.txt
+
+      - name: Nome do app no Android
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="Gramática Fácil"/' android/app/src/main/AndroidManifest.xml
+          grep -n 'android:label' android/app/src/main/AndroidManifest.xml | tee logs/2-label.txt
+
+      - name: Baixar pacotes
+        run: flutter pub get 2>&1 | tee logs/3-pub-get.txt
+
+      - name: Gerar ícone
+        run: dart run flutter_launcher_icons 2>&1 | tee logs/4-icones.txt
+
+      - name: Análise do código
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee logs/5-analyze.txt
+
+      - name: Testes
+        run: flutter test 2>&1 | tee logs/6-test.txt
+
+      - name: Compilar APK
+        run: |
+          flutter build apk --release 2>&1 | tee logs/7-build.txt
+          cp build/app/outputs/flutter-apk/app-release.apk GramaticaFacil.apk
+          ls -lh GramaticaFacil.apk | tee -a logs/7-build.txt
+
+      - name: Publicar APK no Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gramatica-facil-v2-build-${{ github.run_number }}
+          name: Gramática Fácil 2.0 (build ${{ github.run_number }})
+          body: |
+            APK de teste do Gramática Fácil 2.0.
+            No celular: baixe o GramaticaFacil.apk, abra o arquivo e permita "instalar apps desconhecidos".
+          files: GramaticaFacil.apk
+
+      # Guarda os registros de cada etapa numa branch separada, para conferir
+      # erros sem precisar abrir o GitHub Actions.
+      - name: Salvar registros
+        if: always()
+        run: |
+          mkdir -p logs
+          echo "${{ job.status }}" > logs/status.txt
+          cp -r logs /tmp/logs
+          cd /tmp/logs
+          git init -q
+          git checkout -q -b registros
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "registros do build ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" registros:gramatica-facil-v2-registros
